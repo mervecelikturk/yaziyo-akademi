@@ -394,7 +394,7 @@
                                         class="fa-solid fa-envelope absolute left-4 top-1/2 -translate-y-1/2 text-light-text-secondary/50"></i>
                                     <input type="email" id="reg-email" required autocomplete="email"
                                         class="w-full pl-11 pr-4 py-3.5 bg-yaziyo-bg/50 border-2 border-yaziyo-border/80 text-yaziyo-text rounded-xl focus:outline-none focus:border-yaziyo-gold hover:border-yaziyo-gold/40 input-focus-ring transition-all duration-300"
-                                        placeholder="ornek@mail.com">
+                                        minlength="3" placeholder="ornek@mail.com">
                                 </div>
                             </div>
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -717,6 +717,7 @@
             // ==========================================
             const regName = document.getElementById('reg-name');
             const regSurname = document.getElementById('reg-surname');
+            const regEmail = document.getElementById('reg-email');
             const regPassword = document.getElementById('reg-password');
             const regConfirm = document.getElementById('reg-password-confirm');
             const strengthBar = document.getElementById('password-strength-bar');
@@ -798,7 +799,21 @@
                 if (api?.validateNamePart) {
                     return !api.validateNamePart(name, 'Ad') && !api.validateNamePart(surname, 'Soyad');
                 }
-                return /^[\p{L}]+$/u.test(name) && /^[\p{L}]+$/u.test(surname);
+                return /^[\p{L}]{3,}$/u.test(name) && /^[\p{L}]{3,}$/u.test(surname);
+            }
+
+            function emailIsValid() {
+                const email = regEmail?.value || '';
+                const api = window.YaziyoNameValidation;
+                if (api?.validateRegistrationEmail) {
+                    return !api.validateRegistrationEmail(email);
+                }
+                const trimmed = email.trim();
+                const letters = trimmed.match(/\p{L}/gu);
+                return !/\s/.test(trimmed)
+                    && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)
+                    && letters
+                    && letters.length >= 3;
             }
 
             function checkFormValidity() {
@@ -810,6 +825,7 @@
                 const passwordsMatch = pw === cpw && pw.length > 0;
                 const termsOk = termsAccept?.checked === true;
                 const namesOk = namesAreValid();
+                const emailOk = emailIsValid();
 
                 // Eşleşme Durumu UI
                 if (matchStatus) {
@@ -834,7 +850,7 @@
                 }
 
                 // Buton Durumu Toggle (ad/soyad + şifre kuralları + sözleşme onayı)
-                if (namesOk && allRulesMet && passwordsMatch && termsOk) {
+                if (namesOk && emailOk && allRulesMet && passwordsMatch && termsOk) {
                     submitBtn.disabled = false;
                     submitBtn.classList.remove('bg-yaziyo-gold/50', 'to-yellow-600/50', 'text-slate-900/50', 'shadow-none', 'cursor-not-allowed');
                     submitBtn.classList.add('bg-yaziyo-gold', 'to-yellow-600', 'text-slate-900', 'shadow-glow-gold', 'cursor-pointer', 'hover:scale-[1.02]', 'active:scale-95');
@@ -880,6 +896,7 @@
 
             regName?.addEventListener('input', () => queueMicrotask(checkFormValidity));
             regSurname?.addEventListener('input', () => queueMicrotask(checkFormValidity));
+            regEmail?.addEventListener('input', () => queueMicrotask(checkFormValidity));
             regConfirm?.addEventListener('input', checkFormValidity);
             termsAccept?.addEventListener('change', checkFormValidity);
             window.addEventListener('terms-accept-changed', checkFormValidity);

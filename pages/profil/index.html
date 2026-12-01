@@ -85,9 +85,7 @@
                     document.documentElement.setAttribute('data-yaziyo-rank', rank.id);
                     document.documentElement.setAttribute('data-yaziyo-rank-name', rank.name);
                     document.documentElement.style.setProperty('--yaziyo-rank-color', rank.color);
-                    if (rankCache && rankCache.userId === user.id) {
-                        document.documentElement.classList.add('rank-ready');
-                    }
+                    document.documentElement.classList.add('rank-ready');
                 }
             } catch (e) {}
         })();
@@ -148,7 +146,6 @@
             box-shadow: 0 0 12px rgba(34, 197, 94, 0.3);
         }
 
-        html:not(.rank-ready) #profile-avatar,
         html:not(.rank-ready) #rank-badge,
         html:not(.rank-ready) #rank-icon-bg {
             visibility: hidden;

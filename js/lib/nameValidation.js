@@ -166,6 +166,24 @@ export function isValidNamePart(value) {
     return validateNamePart(value) === null;
 }
 
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+/**
+ * Kayıt e-postası: zorunlu, boşluksuz, geçerli biçim ve en az 3 harf.
+ * @returns {string|null}
+ */
+export function validateRegistrationEmail(value) {
+    const email = typeof value === 'string' ? value.trim().toLowerCase() : '';
+    if (!email) return 'E-posta alanı zorunludur.';
+    if (/\s/.test(email)) return 'E-posta adresinde boşluk kullanılamaz.';
+    const letters = email.match(/\p{L}/gu);
+    if (!letters || letters.length < NAME_MIN_LENGTH) {
+        return `E-posta en az ${NAME_MIN_LENGTH} harf içermelidir.`;
+    }
+    if (!EMAIL_PATTERN.test(email)) return 'Geçerli bir e-posta adresi giriniz.';
+    return null;
+}
+
 /**
  * Ad + soyad birlikte doğrular.
  * @returns {string|null}
@@ -269,6 +287,7 @@ if (typeof window !== 'undefined') {
         validateNamePart,
         validateNameFields,
         validateFullNameString,
+        validateRegistrationEmail,
         bindNameInput,
     };
 }

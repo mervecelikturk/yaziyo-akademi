@@ -6,7 +6,7 @@
 import { supabase } from './lib/supabase.js';
 import { isEmailConfirmed, getEmailConfirmRedirectUrl, getOAuthRedirectUrl } from './lib/authConfig.js';
 import { clearAllSupabaseAuthKeys, setStoredVerifiedUser } from './lib/authStorage.js';
-import { validateFullNameString } from './lib/nameValidation.js';
+import { validateFullNameString, validateRegistrationEmail } from './lib/nameValidation.js';
 
 export { isEmailConfirmed };
 
@@ -78,6 +78,11 @@ export async function signUp(client, { email, password, fullName }) {
     const nameError = validateFullNameString(fullName);
     if (nameError) {
         throw new Error(nameError);
+    }
+
+    const emailError = validateRegistrationEmail(email);
+    if (emailError) {
+        throw new Error(emailError);
     }
 
     const storedName = typeof fullName === 'string' ? fullName.trim().replace(/\s+/g, ' ') : '';

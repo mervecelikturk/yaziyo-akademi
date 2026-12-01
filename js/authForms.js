@@ -24,7 +24,7 @@ import {
     forceAuthCleanup,
     signInWithGoogle,
 } from './authVerification.js';
-import { bindNameInput, normalizeName, validateNameFields } from './lib/nameValidation.js';
+import { bindNameInput, normalizeName, validateNameFields, validateRegistrationEmail } from './lib/nameValidation.js';
 
 const { homeHref } = window.YaziyoPaths || { homeHref: () => '../index.html' };
 
@@ -394,13 +394,21 @@ export async function handleRegister(e) {
     const surname = normalizeName(surnameInput?.value);
     if (nameInput) nameInput.value = name;
     if (surnameInput) surnameInput.value = surname;
-    const email = document.getElementById('reg-email')?.value?.trim().toLowerCase();
+    const emailInput = document.getElementById('reg-email');
+    const email = emailInput?.value?.trim().toLowerCase() || '';
+    if (emailInput) emailInput.value = email;
     const password = document.getElementById('reg-password')?.value;
     const confirm = document.getElementById('reg-password-confirm')?.value;
 
     const nameError = validateNameFields(name, surname);
     if (nameError) {
         showToast(nameError, 'warning');
+        return;
+    }
+
+    const emailError = validateRegistrationEmail(email);
+    if (emailError) {
+        showToast(emailError, 'warning');
         return;
     }
 

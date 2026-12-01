@@ -12,10 +12,43 @@ function setTextOnce(el, value) {
     el.textContent = value;
 }
 
+function applyCachedAvatar(user) {
+    const raw = user?.user_metadata?.site_avatar_url;
+    const el = document.getElementById('profile-avatar');
+    if (!el || !raw) return;
+    const src = window.YaziyoPaths?.resolveAssetUrl?.(raw) || raw;
+    const current = el.querySelector('img');
+    if (current && (current.getAttribute('src') === src || current.src === src)) return;
+    const img = document.createElement('img');
+    img.src = src;
+    img.alt = 'Profil';
+    img.className = 'w-full h-full object-cover rounded-full';
+    el.replaceChildren(img);
+}
+
+function ensureRankVisible() {
+    const root = document.documentElement;
+    if (!root.style.getPropertyValue('--yaziyo-rank-color')) {
+        root.style.setProperty('--yaziyo-rank-color', '#22C55E');
+    }
+    if (!root.getAttribute('data-yaziyo-rank-name')) {
+        root.setAttribute('data-yaziyo-rank', 'umut');
+        root.setAttribute('data-yaziyo-rank-name', 'Umut Vadedenler');
+    }
+    root.classList.add('rank-ready');
+    const rankName = document.getElementById('rank-name');
+    const knownName = root.getAttribute('data-yaziyo-rank-name');
+    if (rankName && knownName && !rankName.textContent) {
+        rankName.textContent = knownName;
+    }
+}
+
 function forceProfileVisible(user) {
     const mainContent = document.getElementById('profile-main-content');
     const authGate = document.getElementById('auth-gate');
 
+    ensureRankVisible();
+    applyCachedAvatar(user);
     document.documentElement.classList.add('is-logged-in', 'profile-auth-ready');
 
     if (authGate) authGate.style.removeProperty('display');
