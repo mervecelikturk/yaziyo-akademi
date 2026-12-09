@@ -103,6 +103,13 @@
         }
 
         /* Metin Alanı Stili */
+        #text-display-card,
+        #text-display-card * {
+            -webkit-user-select: none !important;
+            user-select: none !important;
+            -webkit-touch-callout: none !important;
+        }
+
         #text-display-card {
             background: #FFFFFF !important;
             border: 1px solid #E5E7EB !important; /* İnce açık gri border */
@@ -1386,6 +1393,7 @@
                     lang="tr" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off"
                     data-gramm="false" data-gramm_editor="false" data-enable-grammarly="false"
                     placeholder="Yazmaya başlayın..."
+                    oncopy="return false" oncut="return false" onpaste="return false" ondrop="return false"
                     readonly></textarea>
 
                 <!-- Gizli Elemanlar -->

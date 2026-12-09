@@ -1870,22 +1870,29 @@ document.addEventListener('DOMContentLoaded', () => {
         if (isTestRunning && e.key === 'Backspace') {
             backspaceCount++;
         }
-        // Kopyala / yapıştır / kes engeli
-        if ((e.ctrlKey || e.metaKey) && ['c', 'v', 'x'].includes(e.key.toLowerCase())) {
-            e.preventDefault();
-            return;
-        }
         if (e.key === 'Escape' && isTestRunning) {
             e.preventDefault();
             endTest();
         }
     });
 
-    // Metin / yazım alanında kopyala-yapıştır yok
-    ['copy', 'cut', 'paste', 'contextmenu', 'drop'].forEach((evt) => {
-        userInput?.addEventListener(evt, (e) => e.preventDefault());
-        textDisplayCard?.addEventListener(evt, (e) => e.preventDefault());
-        textContentDiv?.addEventListener(evt, (e) => e.preventDefault());
+    function isClipboardShortcut(e) {
+        const key = (e.key || '').toLowerCase();
+        if ((e.ctrlKey || e.metaKey) && (key === 'c' || key === 'v' || key === 'x' || key === 'insert')) return true;
+        if (e.shiftKey && (key === 'insert' || key === 'delete')) return true;
+        return false;
+    }
+
+    function blockExerciseClipboard(e) {
+        if (!workspaceScreen || workspaceScreen.classList.contains('hidden')) return;
+        if (e.type === 'keydown' && !isClipboardShortcut(e)) return;
+        if (e.type === 'beforeinput' && e.inputType !== 'insertFromPaste' && e.inputType !== 'insertFromDrop' && e.inputType !== 'insertFromYank') return;
+        e.preventDefault();
+        e.stopPropagation();
+    }
+
+    ['copy', 'cut', 'paste', 'beforeinput', 'drop', 'dragover', 'contextmenu', 'keydown'].forEach((evt) => {
+        workspaceScreen?.addEventListener(evt, blockExerciseClipboard, true);
     });
 
     // Kapatma / bitir butonları ESC ile aynı işi yapar

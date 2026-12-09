@@ -131,5 +131,7 @@ export async function requireAdminAccess(redirectTo) {
     }
 
     setStoredVerifiedUser(result.user);
+    document.documentElement.classList.remove('admin-pending');
+    document.documentElement.classList.add('admin-auth-ready');
     return true;
 }
