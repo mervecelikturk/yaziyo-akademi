@@ -47,6 +47,9 @@ function cacheElements() {
     els.firstName = document.getElementById('pay-first-name');
     els.lastName = document.getElementById('pay-last-name');
     els.phone = document.getElementById('pay-phone');
+    els.phoneConfirm = document.getElementById('pay-phone-confirm');
+    els.phoneConfirmLabel = document.getElementById('pay-phone-confirm-label');
+    els.phoneConfirmErr = document.getElementById('pay-phone-confirm-err');
     els.submit = document.getElementById('pay-submit');
     els.formAlert = document.getElementById('pay-form-alert');
     els.toast = document.getElementById('pay-toast');
@@ -176,6 +179,7 @@ function bindBuyerInputs() {
     const onPhone = (e) => {
         if (!isTypingEvent(e)) return;
         e.target.value = formatPhoneInput(e.target.value);
+        clearPhoneConfirm();
         if (e.target.dataset.touched === '1') {
             applyValidation(validateBuyerForm(readFormFields()), { touchedOnly: true });
         }
@@ -196,6 +200,31 @@ function bindBuyerInputs() {
             applyValidation(validateBuyerForm(readFormFields()), { touchedOnly: true });
         });
     });
+
+    els.phoneConfirm?.addEventListener('change', () => {
+        if (els.phoneConfirm.checked) setPhoneConfirmError('');
+    });
+}
+
+function setPhoneConfirmError(message) {
+    const label = els.phoneConfirmLabel;
+    const errorEl = els.phoneConfirmErr;
+    if (label) label.classList.toggle('is-error', !!message);
+    if (els.phoneConfirm) els.phoneConfirm.setAttribute('aria-invalid', message ? 'true' : 'false');
+    if (errorEl) {
+        errorEl.textContent = message || '';
+        errorEl.hidden = !message;
+    }
+}
+
+function clearPhoneConfirm() {
+    if (!els.phoneConfirm?.checked) return;
+    els.phoneConfirm.checked = false;
+    setPhoneConfirmError('');
+}
+
+function phoneConfirmed() {
+    return !!els.phoneConfirm?.checked;
 }
 
 function fillPackageSummary(pkg, amountLabel) {
@@ -266,11 +295,18 @@ async function onSubmit(e) {
 
     const result = validateBuyerForm(readFormFields());
     applyValidation(result);
+    const confirmed = phoneConfirmed();
+    setPhoneConfirmError(confirmed ? '' : 'Ödeme yapmak için numaranızı onaylayın.');
 
-    if (!result.valid) {
-        showFormAlert('Bilgilerinizi kontrol edip tekrar deneyebilirsiniz.');
-        const firstError = els.form?.querySelector('.pay-input.is-error');
-        firstError?.focus();
+    if (!result.valid || !confirmed) {
+        showFormAlert(confirmed
+            ? 'Bilgilerinizi kontrol edip tekrar deneyebilirsiniz.'
+            : 'Numaranızın doğru olduğunu onaylamadan ödeme yapamazsınız.');
+        if (!result.valid) {
+            els.form?.querySelector('.pay-input.is-error')?.focus();
+        } else {
+            els.phoneConfirm?.focus();
+        }
         return;
     }
 
